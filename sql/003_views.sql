@@ -1,0 +1,11 @@
+CREATE OR REPLACE VIEW v_latest_eth_market AS SELECT c.*, c.close_price*fx.rate AS price_kes FROM market_candles_1m c LEFT JOIN LATERAL (SELECT rate FROM fx_rates WHERE base='USD' AND quote='KES' ORDER BY observed_at DESC LIMIT 1) fx ON true WHERE c.open_time=(SELECT max(open_time) FROM market_candles_1m WHERE symbol=c.symbol);
+CREATE OR REPLACE VIEW v_eth_price_1m AS SELECT symbol,open_time AS time,close_price AS price_usd FROM market_candles_1m;
+CREATE OR REPLACE VIEW v_prediction_probability AS SELECT prediction_time AS time,symbol,model_version,horizon_minutes,probability_up,probability_neutral,probability_down FROM predictions;
+CREATE OR REPLACE VIEW v_prediction_distribution_24h AS SELECT symbol,predicted_class,count(*) AS predictions FROM predictions WHERE prediction_time>=now()-interval '24 hours' GROUP BY symbol,predicted_class;
+CREATE OR REPLACE VIEW v_model_accuracy_24h AS SELECT symbol,model_version,avg(is_correct::int) AS accuracy FROM predictions WHERE resolved_at>=now()-interval '24 hours' GROUP BY symbol,model_version;
+CREATE OR REPLACE VIEW v_model_accuracy_hourly AS SELECT date_trunc('hour',resolved_at) AS time,symbol,model_version,avg(is_correct::int) AS accuracy FROM predictions WHERE resolved_at IS NOT NULL GROUP BY 1,2,3;
+CREATE OR REPLACE VIEW v_recent_predictions AS SELECT p.*,p.reference_price*fx.rate AS price_kes,GREATEST(probability_up,probability_neutral,probability_down) AS probability FROM predictions p LEFT JOIN LATERAL (SELECT rate FROM fx_rates WHERE observed_at<=p.prediction_time ORDER BY observed_at DESC LIMIT 1) fx ON true;
+CREATE OR REPLACE VIEW v_market_overview_24h AS SELECT symbol,min(low_price) AS low_24h,max(high_price) AS high_24h,sum(volume) AS volume_24h FROM market_candles_1m WHERE open_time>=now()-interval '24 hours' GROUP BY symbol;
+CREATE OR REPLACE VIEW v_pnl_curve AS SELECT prediction_time AS time,symbol,model_version,strategy_return_pct,sum(strategy_return_pct) OVER(PARTITION BY symbol,model_version ORDER BY prediction_time) AS cumulative_pnl_pct FROM predictions WHERE resolved_at IS NOT NULL;
+CREATE OR REPLACE VIEW v_prediction_counts_24h AS SELECT symbol,count(*) AS total_predictions FROM predictions WHERE prediction_time>=now()-interval '24 hours' GROUP BY symbol;
+

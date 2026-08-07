@@ -1,0 +1,15 @@
+[Unit]
+Description=ETH workshop predictor
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=REPLACE_USER
+WorkingDirectory=/opt/real-time-eth-prediction-workshop
+EnvironmentFile=/opt/real-time-eth-prediction-workshop/.env
+ExecStart=/opt/real-time-eth-prediction-workshop/.venv/bin/python scripts/run_predictor.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

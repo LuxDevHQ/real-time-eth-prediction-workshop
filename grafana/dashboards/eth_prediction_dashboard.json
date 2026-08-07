@@ -1,0 +1,339 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "ETH / USD Price",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT price_usd FROM v_latest_eth_market WHERE symbol=$$symbol"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "ETH Price (KES)",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT price_kes FROM v_latest_eth_market WHERE symbol=$$symbol"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Model Prediction",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT predicted_class FROM v_recent_predictions ORDER BY prediction_time DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Prediction Horizon",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT horizon_minutes FROM v_recent_predictions ORDER BY prediction_time DESC LIMIT 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Total Predictions (24h)",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT total_predictions FROM v_prediction_counts_24h WHERE symbol=$$symbol"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Model Accuracy (24h)",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT accuracy FROM v_model_accuracy_24h WHERE symbol=$$symbol"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "ETH/USD Price (1m)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time,price_usd FROM v_eth_price_1m WHERE $__timeFilter(time) AND symbol=$$symbol"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Prediction Probability (15m horizon)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time,probability_up,probability_neutral,probability_down FROM v_prediction_probability WHERE $__timeFilter(time)"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Prediction Distribution (24h)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT predicted_class,predictions FROM v_prediction_distribution_24h"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Model Accuracy Over Time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time,accuracy FROM v_model_accuracy_hourly WHERE $__timeFilter(time)"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "PnL (Backtest / Paper Trading)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawSql": "SELECT time,cumulative_pnl_pct FROM v_pnl_curve WHERE $__timeFilter(time)"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Market Overview",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT low_24h,high_24h,volume_24h FROM v_market_overview_24h"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Recent Predictions",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "eth-postgres"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT prediction_time AS \"Time\",predicted_class AS \"Direction\",probability AS \"Probability\",reference_price AS \"Price USD\",price_kes AS \"Price KES\",horizon_minutes AS \"Horizon\",actual_class AS \"Actual Outcome\",is_correct AS \"Result\",strategy_return_pct AS \"PnL %\",model_version AS \"Model Version\" FROM v_recent_predictions WHERE $__timeFilter(prediction_time) ORDER BY prediction_time DESC LIMIT 100"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "ethereum",
+    "educational",
+    "no-trading"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "symbol",
+        "type": "query",
+        "datasource": {
+          "uid": "eth-postgres"
+        },
+        "query": "SELECT DISTINCT symbol FROM v_eth_price_1m",
+        "current": {
+          "text": "ETHUSDT",
+          "value": "ETHUSDT"
+        }
+      },
+      {
+        "name": "model_version",
+        "type": "query",
+        "datasource": {
+          "uid": "eth-postgres"
+        },
+        "query": "SELECT DISTINCT model_version FROM v_recent_predictions"
+      },
+      {
+        "name": "horizon",
+        "type": "query",
+        "datasource": {
+          "uid": "eth-postgres"
+        },
+        "query": "SELECT DISTINCT horizon_minutes FROM v_recent_predictions"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "title": "Real-Time ETH Direction Prediction",
+  "uid": "eth-prediction-workshop",
+  "version": 1
+}
